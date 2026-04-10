@@ -10,6 +10,7 @@ class PlannerPage extends StatefulWidget {
 }
 
 class _PlannerPageState extends State<PlannerPage> {
+  final int maxHoursPerDay = 4;
 
   Future<List<Map<String, dynamic>>> fetchTasks() async {
     final uid = FirebaseAuth.instance.currentUser!.uid;
@@ -24,56 +25,113 @@ class _PlannerPageState extends State<PlannerPage> {
 
   // 🧠 GENERATE STUDY PLAN
   List<Map<String, dynamic>> generatePlan(List<Map<String, dynamic>> tasks) {
-    tasks.sort((a, b) =>
-        DateTime.parse(a['deadline'])
-            .compareTo(DateTime.parse(b['deadline'])));
+  tasks.sort((a, b) =>
+      DateTime.parse(a['deadline'])
+          .compareTo(DateTime.parse(b['deadline'])));
 
-    List<Map<String, dynamic>> plan = [];
+  List<Map<String, dynamic>> plan = [];
 
-    for (var task in tasks) {
-      int hours;
+  Map<String, int> dailyHours = {};
 
-      switch (task['difficulty']) {
-        case 'Easy':
-          hours = 1;
-          break;
-        case 'Medium':
-          hours = 2;
-          break;
-        case 'Hard':
-          hours = 3;
-          break;
-        default:
-          hours = 2;
-      }
+  int sessionLength = 1; // hours
+  int breakMinutes = 15;
 
-      // ⏳ Deadline pressure logic
-      int daysLeft = DateTime.parse(task['deadline'])
-          .difference(DateTime.now())
-          .inDays;
+  DateTime today = DateTime.now();
 
-      if (daysLeft < 2) {
-        hours += 1; // increase urgency
-      }
+  for (var task in tasks) {
 
-      plan.add({
-        "title": task['title'],
-        "hours": hours,
-        "deadline": task['deadline'],
-      });
+    int totalHours;
+
+    switch (task['difficulty']) {
+      case 'Easy':
+        totalHours = 2;
+        break;
+      case 'Medium':
+        totalHours = 4;
+        break;
+      case 'Hard':
+        totalHours = 6;
+        break;
+      default:
+        totalHours = 3;
     }
 
-    return plan;
+    DateTime deadline = DateTime.parse(task['deadline']);
+    int daysLeft = deadline.difference(today).inDays;
+    if (daysLeft < 1) daysLeft = 1;
+
+    int remainingHours = totalHours;
+
+    for (int d = 0; d < daysLeft && remainingHours > 0; d++) {
+      DateTime day = today.add(Duration(days: d));
+      String dayKey = day.toString().split(" ")[0];
+
+      int used = dailyHours[dayKey] ?? 0;
+
+      while (used < maxHoursPerDay && remainingHours > 0) {
+
+        // 🧠 ADD STUDY SESSION
+        plan.add({
+          "title": task['title'],
+          "type": "study",
+          "duration": sessionLength,
+          "date": dayKey,
+        });
+
+        used += sessionLength;
+        remainingHours -= sessionLength;
+
+        // 🧠 ADD BREAK (if still studying more)
+        if (remainingHours > 0 && used < maxHoursPerDay) {
+          plan.add({
+            "title": "Break",
+            "type": "break",
+            "duration": breakMinutes,
+            "date": dayKey,
+          });
+        }
+      }
+
+      dailyHours[dayKey] = used;
+    }
+  }
+
+  return plan;
+}
+
+  void _showAnxietyHelp(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Breathing Exercise'),
+        content: const Text(
+          'Take a deep breath in for 4 seconds, hold for 4 seconds, and exhale for 4 seconds. Repeat this cycle 4 times to help calm your mind and reduce anxiety.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('OK'),
+          ),
+        ],
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFF1F1F1F),
+    final theme = Theme.of(context);
 
+    return Scaffold(
+      backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
         title: const Text("Your Study Plan"),
-        backgroundColor: const Color(0xFF2B2B2B),
+        backgroundColor: theme.appBarTheme.backgroundColor,
+      ),
+
+      floatingActionButton: FloatingActionButton(
+        onPressed: () => _showAnxietyHelp(context),
+        child: const Icon(Icons.healing),
+        tooltip: 'Anxiety Help',
       ),
 
       body: FutureBuilder(
@@ -106,16 +164,16 @@ class _PlannerPageState extends State<PlannerPage> {
               final item = plan[index];
 
               return Card(
-                color: const Color(0xFF2B2B2B),
+                color: theme.cardColor,
                 margin: const EdgeInsets.all(10),
                 child: ListTile(
                   title: Text(
                     item['title'],
-                    style: const TextStyle(color: Colors.white),
+                    style: theme.textTheme.bodyLarge?.copyWith(color: theme.textTheme.bodyLarge?.color),
                   ),
                   subtitle: Text(
-                    "Study ${item['hours']} hrs",
-                    style: const TextStyle(color: Colors.grey),
+                    "Study ${item['duration']} hrs",
+                    style: theme.textTheme.bodyMedium?.copyWith(color: theme.textTheme.bodyMedium?.color),
                   ),
                 ),
               );
