@@ -17,6 +17,21 @@ const OPENAI_MODEL = 'gpt-4o-mini';
 const GEMINI_URL =
   'https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent';
 
+function doGet(e) {
+  const prompt = (e?.parameter?.prompt || '').toString().trim();
+  if (!prompt) {
+    return jsonResponse(
+      {
+        ok: true,
+        message: 'Luminote AI proxy is running. Use POST with JSON {"prompt":"..."}.',
+      },
+      200,
+    );
+  }
+
+  return doPost({ postData: { contents: JSON.stringify({ prompt }) } });
+}
+
 function doPost(e) {
   try {
     const openAiKey = PropertiesService.getScriptProperties().getProperty('OPENAI_API_KEY');

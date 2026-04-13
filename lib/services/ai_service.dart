@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:async';
 import 'package:http/http.dart' as http;
 import 'ai_config.dart';
 
@@ -21,15 +22,30 @@ class AiService {
             body: jsonEncode({'prompt': prompt}),
           )
           .timeout(const Duration(seconds: 30));
+    } on TimeoutException {
+      throw AiException('AI request timed out. Please try again in a moment.');
+    } on http.ClientException catch (_) {
+      throw AiException('Could not reach the AI service. Verify the proxy URL and try again.');
     } catch (_) {
       throw AiException('Could not reach the AI service. Check your internet and try again.');
     }
 
+    final rawBody = response.body.trim();
+    if (rawBody.contains('Script function not found: doPost') ||
+        rawBody.contains('Script function not found: doGet')) {
+      throw AiException(
+        'Your Google Apps Script URL is not deployed with doPost/doGet. '
+        'Redeploy apps-script/Code.gs as a Web App (Access: Anyone) and update kAiProxyUrl.',
+      );
+    }
+
     final Map<String, dynamic> body;
     try {
-      body = jsonDecode(response.body) as Map<String, dynamic>;
+      body = jsonDecode(rawBody) as Map<String, dynamic>;
     } catch (_) {
-      throw AiException('Unexpected response from server (${response.statusCode}).');
+      throw AiException(
+        'AI proxy returned non-JSON data. Verify kAiProxyUrl points to your deployed proxy endpoint.',
+      );
     }
 
     if (response.statusCode != 200 || body.containsKey('error')) {
