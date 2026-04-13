@@ -1,17 +1,39 @@
-# student_app
+# Luminote
 
-A new Flutter project.
+Luminote is a student productivity app with planning, notes, test generation, and a study chatbot.
 
-## Getting Started
+## Run Locally
 
-This project is a starting point for a Flutter application.
+1. Install Flutter and run `flutter doctor`.
+2. Install dependencies with `flutter pub get`.
+3. Run the app with `flutter run`.
 
-A few resources to get you started if this is your first Flutter project:
+## Release Build Commands
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+- Android app bundle: `flutter build appbundle --release`
+- Android APK: `flutter build apk --release`
+- iOS: `flutter build ios --release`
+- macOS: `flutter build macos --release`
+- Windows: `flutter build windows --release`
+- Linux: `flutter build linux --release`
+- Web: `flutter build web --release`
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Android Signing Setup
+
+1. Copy `android/key.properties.example` to `android/key.properties`.
+2. Fill in your keystore values in `android/key.properties`.
+3. Ensure your keystore file exists at the configured `storeFile` path.
+4. Build with `flutter build appbundle --release`.
+
+## Publish Readiness Checklist
+
+- Unique bundle IDs are configured for Android/iOS/macOS/Linux.
+- App version is set in `pubspec.yaml`.
+- Store-safe app names and metadata are configured.
+- Debug banner is disabled.
+- Run `flutter analyze` and `flutter test` before publishing.
+
+## Notes
+
+- `android/key.properties` is ignored by git and should not be committed.
+- Update icons and screenshots before store submission.

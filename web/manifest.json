@@ -1,11 +1,11 @@
 {
-    "name": "student_app",
-    "short_name": "student_app",
+    "name": "Luminote",
+    "short_name": "Luminote",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "description": "Luminote helps students plan study time, manage notes, and generate tests.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

@@ -1,4 +1,4 @@
-package com.example.student_app
+package com.luminote.studenthelp
 
 import io.flutter.embedding.android.FlutterActivity
 
