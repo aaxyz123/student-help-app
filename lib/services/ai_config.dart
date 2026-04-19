@@ -4,4 +4,4 @@
 ///
 /// For the bundled Google Apps Script option, deploy apps-script/Code.gs as a
 /// web app and paste the resulting URL below.
-const String kAiProxyUrl = 'https://script.google.com/macros/s/YOUR_DEPLOYMENT_ID/exec';
+const String kAiProxyUrl = 'https://script.google.com/macros/s/AKfycbxfiuwGY4NagDlYbWmQAXjChsjVSG-G4pYjLuxU0bC2RuYtF9ZzrHRzAmpEERdhiu-Z/exec';
